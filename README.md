@@ -12,6 +12,37 @@
 
 ## Getting Started
 
+### Rust CLI
+
+From the repository root, use stable Rust and Cargo to build and test the CLI.
+
+```sh
+cargo test --locked
+cargo build --release --locked
+./target/release/reg-suit --help
+```
+
+To use the binary in another project, run `cargo install --path . --locked` here. In the project directory, run `reg-suit init` or keep your existing `regconfig.json`. A minimal configuration is
+
+```json
+{
+  "core": { "actualDir": "images", "workingDir": ".reg" },
+  "plugins": {}
+}
+```
+
+Put current images in `images/` and baseline images in `.reg/expected/` with matching relative paths. Run `reg-suit compare` and open `.reg/index.html`. With an empty baseline, all images appear as new. The CLI replaces the generated `actual/`, `diff/`, `out.json` and report files under `workingDir` on each comparison. Use a dedicated working directory. Image differences are reported with exit code zero. A processing error returns a nonzero status.
+
+- Image comparison, the standalone HTML report and both key generators run in Rust. The Git key generator uses the `git` executable. The Rust CLI recognizes both key generators by their existing plugin names.
+- For S3, GCS, notifications and third-party npm plugins, install Node.js and the relevant packages in the project. The Rust CLI loads them through a Node.js adapter. For example, `reg-suit init -p keygen-git-hash publish-s3` configures Git and installs the S3 plugin.
+- To enable the existing interactive report with browser-based smart detection, install `reg-cli@0.18.5` locally. Without it, or with `ximgdiff.invocationType` set to `none`, the CLI writes a standalone HTML report.
+- The Rust CLI rejects missing environment variables and invalid thresholds. `--test` uses local baseline images and skips configuration writes, fetch, publishing and notifications.
+- JPEG decoding can produce slightly different pixel values from the npm CLI. Check thresholds on your own screenshots when migrating. PNG is a good choice for exact comparisons.
+
+Rust applications can also call `reg_suit::compare` directly. Run `cargo doc --no-deps` for the library example.
+
+### npm CLI
+
 ```sh
 $ npm install -g reg-suit
 $ cd path-to-your-project
